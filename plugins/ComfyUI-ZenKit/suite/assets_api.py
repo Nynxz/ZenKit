@@ -352,9 +352,11 @@ def _read_meta(path: str, ext: str) -> tuple[bool, int, dict]:
 
 
 def _safe_under(base: str, rel: str) -> str | None:
-    full = os.path.realpath(os.path.join(base, rel))
-    base = os.path.realpath(base)
-    if full == base or full.startswith(base + os.sep):
+    """`rel` inside `base`, or None when it leads out. Compared as written, not through links, so a
+    symlink or junction placed in the folder may point anywhere, another drive included."""
+    full = os.path.abspath(os.path.join(base, rel))
+    base = os.path.abspath(base)
+    if full == base or full.startswith(base.rstrip(os.sep) + os.sep):
         return full
     return None
 

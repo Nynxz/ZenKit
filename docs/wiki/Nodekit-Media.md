@@ -192,8 +192,9 @@ from pack.json, so they always equal `route('media')` on the frontend.
 | `GET /<ns>/media/info?ref=input/a.mp4`         | `{"kind", "duration", "width", "height", "fps", "has_audio"}`. 404 for a missing file, a non-media file or a ref outside input/output/temp; 415 if it can't be read.                                                                                                                                                                                                                                                                                                                                                                |
 | `GET /<ns>/media/find?size=&sha256=`           | `{"ref": "input/sub/name.png" \| null}`. Only files of the same size are hashed; hashes are cached per `(mtime_ns, size)`.                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-Names and refs are resolved with a `realpath` + `commonpath` guard, so they can't escape their
-folder, and thumbnail work is limited to four at a time.
+Names and refs are checked as written (`abspath` + `commonpath`), so `..` and absolute paths can't
+escape their folder, while a symlink or junction placed inside it may point anywhere, another drive
+included, as ComfyUI's own `/view` allows. Thumbnail work is limited to four at a time.
 
 A GIF is an image, here as everywhere in ZenKit: its thumbnail and size come from its first frame.
 PyAV (which ComfyUI installs) is optional: without it, video thumbnails answer 415 and `info` still
