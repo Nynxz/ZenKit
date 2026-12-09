@@ -79,10 +79,20 @@ def _base(folder: str) -> str | None:
     return folder_paths.get_directory_by_type(folder)
 
 
+def _within(root: str, path: str) -> bool:
+    """Whether `path` is `root` or inside it. On another drive (Windows) it isn't."""
+    try:
+        return os.path.commonpath([root, path]) == root
+    except ValueError:
+        return False
+
+
 def _under(base: str, rel: str) -> str | None:
-    path = os.path.realpath(os.path.join(base, rel))
-    root = os.path.realpath(base)
-    return path if os.path.commonpath([root, path]) == root else None
+    """`rel` inside `base`, or None when it leads out. Compared as written, not through links, as
+    ComfyUI's /view does: `..` and absolute paths can't escape, but a symlink or junction placed
+    in the folder may point anywhere, another drive included."""
+    path = os.path.abspath(os.path.join(base, rel))
+    return path if _within(os.path.abspath(base), path) else None
 
 
 def resolve(ref: str) -> str | None:

@@ -127,11 +127,15 @@ def _file_in_comfy(path) -> dict | None:
 
     if not isinstance(path, str):
         return None
-    real = os.path.realpath(path)
+    full = os.path.abspath(path)
     for folder in ("output", "input", "temp"):
-        base = os.path.realpath(folder_paths.get_directory_by_type(folder))
-        if os.path.commonpath([base, real]) == base:
-            rel = os.path.relpath(real, base)
+        base = os.path.abspath(folder_paths.get_directory_by_type(folder))
+        try:
+            inside = os.path.commonpath([base, full]) == base
+        except ValueError:  # another drive (Windows)
+            inside = False
+        if inside:
+            rel = os.path.relpath(full, base)
             return {
                 "filename": os.path.basename(rel),
                 "subfolder": os.path.dirname(rel),
